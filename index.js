@@ -1,5 +1,4 @@
 require('dotenv').config();
-console.log(process.env.SECRETE)
 
 const express = require("express");
 const app = express();
@@ -34,18 +33,18 @@ const LocalStrategy= require("passport-local").Strategy;
 const User = require("./models/user.js");
 const book = require('./models/book.js');
 app.use(express.json());
-const db_url= process.env.ATLASDB_URL;
-console.log(" the db url sis that here"+db_url);
+const db_url = process.env.DATABASE_URL || process.env.ATLASDB_URL || 'mongodb://127.0.0.1:27017/wanderLust';
 async function main() {
     await mongoose.connect(db_url);
-    
+    console.log("connected to dbs");
+    app.listen(port, ()=>{
+        console.log(`server is working well on http://localhost:${port}`);
+    });
 }
 main()
-.then((res)=>{
-    console.log("connected to dbs");
-})
 .catch((err)=>{
-    console.log(err);
+    console.error("Failed to connect to MongoDB:", err.message);
+    process.exit(1);
 });
 const store = MongoStore.create({
     mongoUrl: db_url,
@@ -55,20 +54,17 @@ const store = MongoStore.create({
     touchAfter: 24 * 3600, // time period in seconds
     })
 
-    store.on("error", ()=>{
-        consoel.log("Mongo session error");
+    store.on("error", (err)=>{
+        console.error("Mongo session error:", err);
     })
 const sessionoption= {
     store:store,
-    secret:process.env.SECRET,
+    secret: process.env.SECRET || 'your-secret-key',
     resave: false,
     saveUninitialized:true,
     cookie:{
         expires:Date.now()+6*24*60*60*1000,
-    
         maxAge:6*24*60*60*1000,
-     
-
     },
 };
 
@@ -156,8 +152,4 @@ app.all("*", (req,res,next)=>{
 app.use((err, req,res,next)=>{
     let{statusCode=500, message="something went wrong !"}=err;
     res.status(statusCode).render("error.ejs",{message});
-})
-
-app.listen(port, ()=>{
-    console.log("server is working well ! ")
 })

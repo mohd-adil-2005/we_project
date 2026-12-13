@@ -21,9 +21,10 @@ const upload = multer({storage});
 
 router.route("/")
 .get(wrapAsync(ListingController.index ))
-.post(isloggedin, 
-    upload.single("listing[image]"),wrapAsync
-    (ListingController.createListing));
+.post(isloggedin,
+    upload.single("listing[image]"),
+    validateListing,
+    wrapAsync(ListingController.createListing));
 
 router.post("/search",ListingController.search);
 
